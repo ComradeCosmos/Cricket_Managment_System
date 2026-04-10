@@ -1,0 +1,589 @@
+/*section 1*/
+import java.util.ArrayList;
+import java.util.Scanner;
+
+interface Displayable {
+    void display();
+}
+
+interface Evaluatable {
+    double performanceRating();
+    String performanceGrade();
+}
+
+abstract class Person implements Displayable {
+
+    private String name;
+    private int age;
+    protected String nationality;
+    public String role;
+
+    private static int totalPersons = 0;
+
+    public Person() {
+        this.name = "Unknown";
+        this.age = 0;
+        this.nationality = "Unknown";
+        this.role = "Unassigned";
+        totalPersons++;
+    }
+
+    public Person(String name, int age, String nationality, String role) {
+        this.name = name;
+        this.age = age;
+        this.nationality = nationality;
+        this.role = role;
+        totalPersons++;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getAge() {
+        return age;
+    }
+
+    public String getNationality() {
+        return nationality;
+    }
+
+    public void setName(String name) {
+        if (name != null && !name.isEmpty())
+            this.name = name;
+        else
+            System.out.println("  [!] Name cannot be empty.");
+    }
+
+    public void setAge(int age) {
+        if (age > 0 && age < 80)
+            this.age = age;
+        else
+            System.out.println("  [!] Age must be between 1 and 79.");
+    }
+
+    public static int getTotalPersons() {
+        return totalPersons;
+    }
+
+    public abstract String getSummary();
+
+    public void printHeader() {
+        System.out.println("  Name        : " + name);
+        System.out.println("  Age         : " + age);
+        System.out.println("  Nationality : " + nationality);
+        System.out.println("  Role        : " + role);
+    }
+
+    @Override
+    public String toString() {
+        return String.format("%-20s | Age: %2d | %-12s | %-15s",
+                name, age, nationality, role);
+    }
+}
+
+/*section 2*/
+class PlayerStats {
+    private int matches;
+    private int runs;
+    private int ballsFaced;
+    private int fifties;
+    private int hundreds;
+    private int wickets;
+    private int oversBowled;
+    private int runsConceded;
+    private int catches;
+
+    public PlayerStats() {
+        this.matches = this.runs = this.ballsFaced = 0;
+        this.fifties = this.hundreds = 0;
+        this.wickets = this.oversBowled = this.runsConceded = 0;
+        this.catches = 0;
+    }
+
+    public PlayerStats(int matches, int runs, int bf,
+            int fifties, int hundreds,
+            int wickets, int overs, int rc, int catches) {
+        this.matches = matches;
+        this.runs = runs;
+        this.ballsFaced = bf;
+        this.fifties = fifties;
+        this.hundreds = hundreds;
+        this.wickets = wickets;
+        this.oversBowled = overs;
+        this.runsConceded = rc;
+        this.catches = catches;
+    }
+
+    public int getMatches() {
+        return matches;
+    }
+
+    public int getRuns() {
+        return runs;
+    }
+
+    public int getBallsFaced() {
+        return ballsFaced;
+    }
+
+    public int getFifties() {
+        return fifties;
+    }
+
+    public int getHundreds() {
+        return hundreds;
+    }
+
+    public int getWickets() {
+        return wickets;
+    }
+
+    public int getOversBowled() {
+        return oversBowled;
+    }
+
+    public int getRunsConceded() {
+        return runsConceded;
+    }
+
+    public int getCatches() {
+        return catches;
+    }
+
+    public double getBattingAverage() {
+        return (matches > 0) ? (double) runs / matches : 0.0;
+    }
+
+    public double getStrikeRate() {
+        return (ballsFaced > 0) ? ((double) runs / ballsFaced) * 100 : 0.0;
+    }
+
+    public double getBowlingEconomy() {
+        return (oversBowled > 0) ? (double) runsConceded / oversBowled : 0.0;
+    }
+
+    public void addMatchData(int r, int bf, boolean fifty,
+            boolean hundred, int wkts,
+            int overs, int rc, int ctch) {
+        matches++;
+        runs += r;
+        ballsFaced += bf;
+        if (fifty)
+            fifties++;
+        if (hundred)
+            hundreds++;
+        wickets += wkts;
+        oversBowled += overs;
+        runsConceded += rc;
+        catches += ctch;
+    }
+}
+
+/*section 3*/
+class Player extends Person implements Evaluatable {
+
+    private Integer jerseyNumber;
+    private Double contractValue;
+    private String specialization;
+    private PlayerStats stats;
+    private boolean isCaptain;
+    private boolean isViceCaptain;
+
+    private static int totalPlayers = 0;
+
+    public Player() {
+        super();
+        this.jerseyNumber = 0;
+        this.contractValue = 0.0;
+        this.specialization = "Batsman";
+        this.stats = new PlayerStats();
+        this.isCaptain = false;
+        this.isViceCaptain = false;
+        totalPlayers++;
+    }
+
+    public Player(String name, int age, String nationality,
+            int jersey, String spec, double contract) {
+        super(name, age, nationality, "Player");
+        this.jerseyNumber = jersey;
+        this.contractValue = contract;
+        this.specialization = spec;
+        this.stats = new PlayerStats();
+        this.isCaptain = false;
+        this.isViceCaptain = false;
+        totalPlayers++;
+    }
+
+    public Player(Player other) {
+        super(other.getName(), other.getAge(),
+                other.getNationality(), "Player");
+        this.jerseyNumber = other.jerseyNumber;
+        this.contractValue = other.contractValue;
+        this.specialization = other.specialization;
+        this.stats = other.stats;
+        this.isCaptain = false;
+        this.isViceCaptain = false;
+        totalPlayers++;
+    }
+
+    public static int getTotalPlayers() {
+        return totalPlayers;
+    }
+
+    public Integer getJerseyNumber() {
+        return jerseyNumber;
+    }
+
+    public Double getContractValue() {
+        return contractValue;
+    }
+
+    public String getSpecialization() {
+        return specialization;
+    }
+
+    public PlayerStats getStats() {
+        return stats;
+    }
+
+    public boolean isCaptain() {
+        return isCaptain;
+    }
+
+    public boolean isViceCaptain() {
+        return isViceCaptain;
+    }
+
+    public void setCaptain(boolean c) {
+        isCaptain = c;
+    }
+
+    public void setViceCaptain(boolean vc) {
+        isViceCaptain = vc;
+    }
+
+    public void setSpecialization(String s) {
+        specialization = s;
+    }
+
+    public void addMatchData(int runs, int ballsFaced) {
+        stats.addMatchData(runs, ballsFaced, runs >= 50,
+                runs >= 100, 0, 0, 0, 0);
+    }
+
+    public void addMatchData(int runs, int ballsFaced,
+            int wickets, int overs, int rc) {
+        stats.addMatchData(runs, ballsFaced, runs >= 50,
+                runs >= 100, wickets, overs, rc, 0);
+    }
+
+    public void addMatchData(int runs, int ballsFaced,
+            int wickets, int overs, int rc, int catches) {
+        stats.addMatchData(runs, ballsFaced, runs >= 50,
+                runs >= 100, wickets, overs, rc, catches);
+    }
+
+    @Override
+    public String getSummary() {
+        return String.format("%s (#%d) | %s | Avg: %.1f | SR: %.1f",
+                getName(), jerseyNumber, specialization,
+                stats.getBattingAverage(), stats.getStrikeRate());
+    }
+
+    @Override
+    public double performanceRating() {
+        double rating = 0.0;
+        rating += stats.getBattingAverage() * 0.4;
+        rating += stats.getStrikeRate() * 0.1;
+        rating += stats.getHundreds() * 5.0;
+        rating += stats.getFifties() * 2.0;
+        if (stats.getOversBowled() > 0)
+            rating += (10 - stats.getBowlingEconomy()) * 2.0;
+        rating += stats.getWickets() * 3.0;
+        rating += stats.getCatches() * 1.5;
+        return Math.min(rating, 100.0);
+    }
+
+    @Override
+    public String performanceGrade() {
+        double r = performanceRating();
+        if (r >= 80)
+            return "S (Elite)";
+        else if (r >= 60)
+            return "A (Excellent)";
+        else if (r >= 40)
+            return "B (Good)";
+        else if (r >= 20)
+            return "C (Average)";
+        else
+            return "D (Below Average)";
+    }
+
+    @Override
+    public void display() {
+        System.out.println("  " + "─".repeat(56));
+        System.out.printf("  %-14s : %s\n", "Name", getName());
+        System.out.printf("  %-14s : %d\n", "Age", getAge());
+        System.out.printf("  %-14s : %s\n", "Country", getNationality());
+        System.out.printf("  %-14s : #%d\n", "Jersey", jerseyNumber);
+        System.out.printf("  %-14s : %s\n", "Role", specialization);
+        System.out.printf("  %-14s : %s\n", "Captain", isCaptain ? "YES" : isViceCaptain ? "VC" : "No");
+        System.out.printf("  %-14s : %.1f Lakhs\n", "Contract", contractValue);
+        System.out.println("  --- Statistics ---");
+        System.out.printf("  %-14s : %d\n", "Matches", stats.getMatches());
+        System.out.printf("  %-14s : %d\n", "Runs", stats.getRuns());
+        System.out.printf("  %-14s : %.2f\n", "Bat Avg", stats.getBattingAverage());
+        System.out.printf("  %-14s : %.2f\n", "Strike Rate", stats.getStrikeRate());
+        System.out.printf("  %-14s : %d / %d\n", "50s / 100s", stats.getFifties(), stats.getHundreds());
+        System.out.printf("  %-14s : %d\n", "Wickets", stats.getWickets());
+        System.out.printf("  %-14s : %.2f\n", "Economy", stats.getBowlingEconomy());
+        System.out.printf("  %-14s : %d\n", "Catches", stats.getCatches());
+        System.out.printf("  %-14s : %.1f  [%s]\n",
+                "Perf. Rating", performanceRating(), performanceGrade());
+        System.out.println("  " + "─".repeat(56));
+    }
+}
+
+/*section 4*/
+class Coach extends Person implements Evaluatable {
+
+    private String expertise;
+    private int yearsExperience;
+    private double salary;
+    private int trophiesWon;
+
+    public Coach() {
+        super();
+        this.expertise = "Head Coach";
+        this.yearsExperience = 0;
+        this.salary = 0.0;
+        this.trophiesWon = 0;
+    }
+
+    public Coach(String name, int age, String nationality,
+            String expertise, int experience, double salary) {
+        super(name, age, nationality, "Coach");
+        this.expertise = expertise;
+        this.yearsExperience = experience;
+        this.salary = salary;
+        this.trophiesWon = 0;
+    }
+
+    public void addTrophy() {
+        trophiesWon++;
+    }
+
+    public String getExpertise() {
+        return expertise;
+    }
+
+    public int getYearsExperience() {
+        return yearsExperience;
+    }
+
+    public double getSalary() {
+        return salary;
+    }
+
+    public int getTrophiesWon() {
+        return trophiesWon;
+    }
+
+    @Override
+    public String getSummary() {
+        return String.format("%s | %s Coach | %d yrs exp | %d trophies",
+                getName(), expertise, yearsExperience, trophiesWon);
+    }
+
+    @Override
+    public double performanceRating() {
+        return Math.min((yearsExperience * 3.0) + (trophiesWon * 10.0), 100.0);
+    }
+
+    @Override
+    public String performanceGrade() {
+        double r = performanceRating();
+        if (r >= 80)
+            return "Legendary";
+        else if (r >= 60)
+            return "Elite";
+        else if (r >= 40)
+            return "Experienced";
+        else
+            return "Developing";
+    }
+
+    @Override
+    public void display() {
+        System.out.println("  " + "─".repeat(56));
+        printHeader();
+        System.out.printf("  %-14s : %s\n", "Expertise", expertise);
+        System.out.printf("  %-14s : %d years\n", "Experience", yearsExperience);
+        System.out.printf("  %-14s : %.1f Lakhs/yr\n", "Salary", salary);
+        System.out.printf("  %-14s : %d\n", "Trophies", trophiesWon);
+        System.out.printf("  %-14s : %.1f  [%s]\n",
+                "Coach Rating", performanceRating(), performanceGrade());
+        System.out.println("  " + "─".repeat(56));
+    }
+}
+
+class SupportStaff extends Person {
+    private String department;
+    private double salary;
+
+    public SupportStaff(String name, int age, String nationality,
+            String dept, double salary) {
+        super(name, age, nationality, "Support");
+        this.department = dept;
+        this.salary = salary;
+    }
+
+    @Override
+    public String getSummary() {
+        return String.format("%s | %s | %.1f Lakhs/yr",
+                getName(), department, salary);
+    }
+
+    @Override
+    public void display() {
+        System.out.println("  " + "─".repeat(56));
+        printHeader();
+        System.out.printf("  %-14s : %s\n", "Department", department);
+        System.out.printf("  %-14s : %.1f Lakhs/yr\n", "Salary", salary);
+        System.out.println("  " + "─".repeat(56));
+    }
+
+    public String getDepartment() {
+        return department;
+    }
+}
+
+class Franchise {
+    private String name;
+    private String city;
+    private String owner;
+    private int foundedYear;
+
+    private static int totalFranchises = 0;
+
+    public Franchise(String name, String city, String owner, int year) {
+        this.name = name;
+        this.city = city;
+        this.owner = owner;
+        this.foundedYear = year;
+        totalFranchises++;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public String getCity() {
+        return city;
+    }
+
+    public String getOwner() {
+        return owner;
+    }
+
+    public int getYear() {
+        return foundedYear;
+    }
+
+    public static int getTotalFranchises() {
+        return totalFranchises;
+    }
+
+    public void display() {
+        System.out.printf("  Franchise  : %s (%s)\n", name, city);
+        System.out.printf("  Owner      : %s\n", owner);
+        System.out.printf("  Founded    : %d\n", foundedYear);
+    }
+}
+
+abstract class Match {
+    protected String matchId;
+    protected String venue;
+    protected String date;
+    protected String team1;
+    protected String team2;
+    protected String result;
+
+    public Match(String id, String venue, String date,
+            String t1, String t2) {
+        this.matchId = id;
+        this.venue = venue;
+        this.date = date;
+        this.team1 = t1;
+        this.team2 = t2;
+        this.result = "Yet to be played";
+    }
+
+    public void setResult(String result) {
+        this.result = result;
+    }
+
+    public String getMatchId() {
+        return matchId;
+    }
+
+    public String getResult() {
+        return result;
+    }
+
+    public abstract String getFormat();
+
+    public void displayBasic() {
+        System.out.printf("  [%s] %s vs %s | %s | %s\n",
+                matchId, team1, team2, getFormat(), date);
+        System.out.printf("  Venue  : %s\n", venue);
+        System.out.printf("  Result : %s\n", result);
+    }
+}
+
+class T20Match extends Match {
+    private int totalOvers;
+    private String manOfMatch;
+
+    public T20Match(String id, String venue, String date,
+            String t1, String t2) {
+        super(id, venue, date, t1, t2);
+        this.totalOvers = 20;
+        this.manOfMatch = "TBD";
+    }
+
+    public void setManOfMatch(String player) {
+        manOfMatch = player;
+    }
+
+    @Override
+    public String getFormat() {
+        return "T20";
+    }
+
+    public void display() {
+        displayBasic();
+        System.out.printf("  Overs      : %d\n", totalOvers);
+        System.out.printf("  Man of Match: %s\n", manOfMatch);
+    }
+}
+
+public class CricketTeamManagementSystem {
+    public static void main(String[] args) {
+
+        Player p1 = new Player("Virat Kohli", 37, "India", 18, "Batsman", 300.0);
+        p1.addMatchData(85, 25);
+        p1.display();
+
+        Coach c1 = new Coach("Rahul Dravid", 50, "India", "Head Coach", 20, 200.0);
+        c1.addTrophy();
+        c1.display();
+
+        Franchise f1 = new Franchise("Royal Challengers", "Bangaluru", "Ananya Birla", 2008);
+        f1.display();
+
+        System.out.println("Total Persons created: " + Person.getTotalPersons());
+        System.out.println("Total Players created: " + Player.getTotalPlayers());
+    }
+}
