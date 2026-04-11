@@ -2,6 +2,37 @@
 import java.util.ArrayList;
 import java.util.Scanner;
 
+// Custom exceptions
+class InvalidAgeException extends Exception {
+    public InvalidAgeException(String message) {
+        super(message);
+    }
+}
+
+class InvalidNameException extends Exception {
+    public InvalidNameException(String message) {
+        super(message);
+    }
+}
+
+class InvalidContractException extends Exception {
+    public InvalidContractException(String message) {
+        super(message);
+    }
+}
+
+class InvalidStatsException extends Exception {
+    public InvalidStatsException(String message) {
+        super(message);
+    }
+}
+
+class InvalidJerseyException extends Exception {
+    public InvalidJerseyException(String message) {
+        super(message);
+    }
+}
+
 interface Displayable {
     void display();
 }
@@ -49,17 +80,23 @@ abstract class Person implements Displayable {
     }
 
     public void setName(String name) {
-        if (name != null && !name.isEmpty())
-            this.name = name;
-        else
-            System.out.println("  [!] Name cannot be empty.");
+        try {
+            if (name == null || name.trim().isEmpty())
+                throw new InvalidNameException("Name cannot be null or empty.");
+            this.name = name.trim();
+        } catch (InvalidNameException e) {
+            System.out.println("  [!] " + e.getMessage());
+        }
     }
 
     public void setAge(int age) {
-        if (age > 0 && age < 80)
+        try {
+            if (age <= 0 || age >= 80)
+                throw new InvalidAgeException("Age must be between 1 and 79. Received: " + age);
             this.age = age;
-        else
-            System.out.println("  [!] Age must be between 1 and 79.");
+        } catch (InvalidAgeException e) {
+            System.out.println("  [!] " + e.getMessage());
+        }
     }
 
     public static int getTotalPersons() {
@@ -104,15 +141,23 @@ class PlayerStats {
     public PlayerStats(int matches, int runs, int bf,
             int fifties, int hundreds,
             int wickets, int overs, int rc, int catches) {
-        this.matches = matches;
-        this.runs = runs;
-        this.ballsFaced = bf;
-        this.fifties = fifties;
-        this.hundreds = hundreds;
-        this.wickets = wickets;
-        this.oversBowled = overs;
-        this.runsConceded = rc;
-        this.catches = catches;
+        try {
+            if (matches < 0 || runs < 0 || bf < 0 || fifties < 0
+                    || hundreds < 0 || wickets < 0 || overs < 0
+                    || rc < 0 || catches < 0)
+                throw new InvalidStatsException("All stat values must be non-negative.");
+            this.matches = matches;
+            this.runs = runs;
+            this.ballsFaced = bf;
+            this.fifties = fifties;
+            this.hundreds = hundreds;
+            this.wickets = wickets;
+            this.oversBowled = overs;
+            this.runsConceded = rc;
+            this.catches = catches;
+        } catch (InvalidStatsException e) {
+            System.out.println("  [!] PlayerStats init error: " + e.getMessage());
+        }
     }
 
     public int getMatches() {
@@ -166,17 +211,23 @@ class PlayerStats {
     public void addMatchData(int r, int bf, boolean fifty,
             boolean hundred, int wkts,
             int overs, int rc, int ctch) {
-        matches++;
-        runs += r;
-        ballsFaced += bf;
-        if (fifty)
-            fifties++;
-        if (hundred)
-            hundreds++;
-        wickets += wkts;
-        oversBowled += overs;
-        runsConceded += rc;
-        catches += ctch;
+        try {
+            if (r < 0 || bf < 0 || wkts < 0 || overs < 0 || rc < 0 || ctch < 0)
+                throw new InvalidStatsException("Match data values must be non-negative.");
+            matches++;
+            runs += r;
+            ballsFaced += bf;
+            if (fifty)
+                fifties++;
+            if (hundred)
+                hundreds++;
+            wickets += wkts;
+            oversBowled += overs;
+            runsConceded += rc;
+            catches += ctch;
+        } catch (InvalidStatsException e) {
+            System.out.println("  [!] addMatchData error: " + e.getMessage());
+        }
     }
 }
 
@@ -206,9 +257,22 @@ class Player extends Person implements Evaluatable {
     public Player(String name, int age, String nationality,
             int jersey, String spec, double contract) {
         super(name, age, nationality, "Player");
-        this.jerseyNumber = jersey;
-        this.contractValue = contract;
-        this.specialization = spec;
+        try {
+            if (jersey <= 0 || jersey > 999)
+                throw new InvalidJerseyException("Jersey number must be between 1 and 999. Received: " + jersey);
+            if (contract < 0)
+                throw new InvalidContractException("Contract value cannot be negative. Received: " + contract);
+            if (spec == null || spec.trim().isEmpty())
+                throw new IllegalArgumentException("Specialization cannot be null or empty.");
+            this.jerseyNumber = jersey;
+            this.contractValue = contract;
+            this.specialization = spec.trim();
+        } catch (InvalidJerseyException | InvalidContractException | IllegalArgumentException e) {
+            System.out.println("  [!] Player creation error: " + e.getMessage());
+            this.jerseyNumber = 0;
+            this.contractValue = 0.0;
+            this.specialization = "Unknown";
+        }
         this.stats = new PlayerStats();
         this.isCaptain = false;
         this.isViceCaptain = false;
@@ -218,10 +282,20 @@ class Player extends Person implements Evaluatable {
     public Player(Player other) {
         super(other.getName(), other.getAge(),
                 other.getNationality(), "Player");
-        this.jerseyNumber = other.jerseyNumber;
-        this.contractValue = other.contractValue;
-        this.specialization = other.specialization;
-        this.stats = other.stats;
+        try {
+            if (other == null)
+                throw new NullPointerException("Cannot copy from a null Player object.");
+            this.jerseyNumber = other.jerseyNumber;
+            this.contractValue = other.contractValue;
+            this.specialization = other.specialization;
+            this.stats = other.stats;
+        } catch (NullPointerException e) {
+            System.out.println("  [!] Copy constructor error: " + e.getMessage());
+            this.jerseyNumber = 0;
+            this.contractValue = 0.0;
+            this.specialization = "Unknown";
+            this.stats = new PlayerStats();
+        }
         this.isCaptain = false;
         this.isViceCaptain = false;
         totalPlayers++;
@@ -264,24 +338,48 @@ class Player extends Person implements Evaluatable {
     }
 
     public void setSpecialization(String s) {
-        specialization = s;
+        try {
+            if (s == null || s.trim().isEmpty())
+                throw new IllegalArgumentException("Specialization cannot be null or empty.");
+            specialization = s.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("  [!] setSpecialization error: " + e.getMessage());
+        }
     }
 
     public void addMatchData(int runs, int ballsFaced) {
-        stats.addMatchData(runs, ballsFaced, runs >= 50,
-                runs >= 100, 0, 0, 0, 0);
+        try {
+            if (runs < 0 || ballsFaced < 0)
+                throw new InvalidStatsException("Runs and balls faced cannot be negative.");
+            stats.addMatchData(runs, ballsFaced, runs >= 50,
+                    runs >= 100, 0, 0, 0, 0);
+        } catch (InvalidStatsException e) {
+            System.out.println("  [!] addMatchData error: " + e.getMessage());
+        }
     }
 
     public void addMatchData(int runs, int ballsFaced,
             int wickets, int overs, int rc) {
-        stats.addMatchData(runs, ballsFaced, runs >= 50,
-                runs >= 100, wickets, overs, rc, 0);
+        try {
+            if (runs < 0 || ballsFaced < 0 || wickets < 0 || overs < 0 || rc < 0)
+                throw new InvalidStatsException("All match data values must be non-negative.");
+            stats.addMatchData(runs, ballsFaced, runs >= 50,
+                    runs >= 100, wickets, overs, rc, 0);
+        } catch (InvalidStatsException e) {
+            System.out.println("  [!] addMatchData error: " + e.getMessage());
+        }
     }
 
     public void addMatchData(int runs, int ballsFaced,
             int wickets, int overs, int rc, int catches) {
-        stats.addMatchData(runs, ballsFaced, runs >= 50,
-                runs >= 100, wickets, overs, rc, catches);
+        try {
+            if (runs < 0 || ballsFaced < 0 || wickets < 0 || overs < 0 || rc < 0 || catches < 0)
+                throw new InvalidStatsException("All match data values must be non-negative.");
+            stats.addMatchData(runs, ballsFaced, runs >= 50,
+                    runs >= 100, wickets, overs, rc, catches);
+        } catch (InvalidStatsException e) {
+            System.out.println("  [!] addMatchData error: " + e.getMessage());
+        }
     }
 
     @Override
@@ -322,26 +420,30 @@ class Player extends Person implements Evaluatable {
 
     @Override
     public void display() {
-        System.out.println("  " + "─".repeat(56));
-        System.out.printf("  %-14s : %s\n", "Name", getName());
-        System.out.printf("  %-14s : %d\n", "Age", getAge());
-        System.out.printf("  %-14s : %s\n", "Country", getNationality());
-        System.out.printf("  %-14s : #%d\n", "Jersey", jerseyNumber);
-        System.out.printf("  %-14s : %s\n", "Role", specialization);
-        System.out.printf("  %-14s : %s\n", "Captain", isCaptain ? "YES" : isViceCaptain ? "VC" : "No");
-        System.out.printf("  %-14s : %.1f Lakhs\n", "Contract", contractValue);
-        System.out.println("  --- Statistics ---");
-        System.out.printf("  %-14s : %d\n", "Matches", stats.getMatches());
-        System.out.printf("  %-14s : %d\n", "Runs", stats.getRuns());
-        System.out.printf("  %-14s : %.2f\n", "Bat Avg", stats.getBattingAverage());
-        System.out.printf("  %-14s : %.2f\n", "Strike Rate", stats.getStrikeRate());
-        System.out.printf("  %-14s : %d / %d\n", "50s / 100s", stats.getFifties(), stats.getHundreds());
-        System.out.printf("  %-14s : %d\n", "Wickets", stats.getWickets());
-        System.out.printf("  %-14s : %.2f\n", "Economy", stats.getBowlingEconomy());
-        System.out.printf("  %-14s : %d\n", "Catches", stats.getCatches());
-        System.out.printf("  %-14s : %.1f  [%s]\n",
-                "Perf. Rating", performanceRating(), performanceGrade());
-        System.out.println("  " + "─".repeat(56));
+        try {
+            System.out.println("  " + "─".repeat(56));
+            System.out.printf("  %-14s : %s\n", "Name", getName());
+            System.out.printf("  %-14s : %d\n", "Age", getAge());
+            System.out.printf("  %-14s : %s\n", "Country", getNationality());
+            System.out.printf("  %-14s : #%d\n", "Jersey", jerseyNumber);
+            System.out.printf("  %-14s : %s\n", "Role", specialization);
+            System.out.printf("  %-14s : %s\n", "Captain", isCaptain ? "YES" : isViceCaptain ? "VC" : "No");
+            System.out.printf("  %-14s : %.1f Lakhs\n", "Contract", contractValue);
+            System.out.println("  --- Statistics ---");
+            System.out.printf("  %-14s : %d\n", "Matches", stats.getMatches());
+            System.out.printf("  %-14s : %d\n", "Runs", stats.getRuns());
+            System.out.printf("  %-14s : %.2f\n", "Bat Avg", stats.getBattingAverage());
+            System.out.printf("  %-14s : %.2f\n", "Strike Rate", stats.getStrikeRate());
+            System.out.printf("  %-14s : %d / %d\n", "50s / 100s", stats.getFifties(), stats.getHundreds());
+            System.out.printf("  %-14s : %d\n", "Wickets", stats.getWickets());
+            System.out.printf("  %-14s : %.2f\n", "Economy", stats.getBowlingEconomy());
+            System.out.printf("  %-14s : %d\n", "Catches", stats.getCatches());
+            System.out.printf("  %-14s : %.1f  [%s]\n",
+                    "Perf. Rating", performanceRating(), performanceGrade());
+            System.out.println("  " + "─".repeat(56));
+        } catch (Exception e) {
+            System.out.println("  [!] Error displaying player info: " + e.getMessage());
+        }
     }
 }
 
@@ -364,9 +466,22 @@ class Coach extends Person implements Evaluatable {
     public Coach(String name, int age, String nationality,
             String expertise, int experience, double salary) {
         super(name, age, nationality, "Coach");
-        this.expertise = expertise;
-        this.yearsExperience = experience;
-        this.salary = salary;
+        try {
+            if (expertise == null || expertise.trim().isEmpty())
+                throw new IllegalArgumentException("Expertise cannot be null or empty.");
+            if (experience < 0)
+                throw new IllegalArgumentException("Years of experience cannot be negative. Received: " + experience);
+            if (salary < 0)
+                throw new InvalidContractException("Salary cannot be negative. Received: " + salary);
+            this.expertise = expertise.trim();
+            this.yearsExperience = experience;
+            this.salary = salary;
+        } catch (IllegalArgumentException | InvalidContractException e) {
+            System.out.println("  [!] Coach creation error: " + e.getMessage());
+            this.expertise = "Unknown";
+            this.yearsExperience = 0;
+            this.salary = 0.0;
+        }
         this.trophiesWon = 0;
     }
 
@@ -416,15 +531,19 @@ class Coach extends Person implements Evaluatable {
 
     @Override
     public void display() {
-        System.out.println("  " + "─".repeat(56));
-        printHeader();
-        System.out.printf("  %-14s : %s\n", "Expertise", expertise);
-        System.out.printf("  %-14s : %d years\n", "Experience", yearsExperience);
-        System.out.printf("  %-14s : %.1f Lakhs/yr\n", "Salary", salary);
-        System.out.printf("  %-14s : %d\n", "Trophies", trophiesWon);
-        System.out.printf("  %-14s : %.1f  [%s]\n",
-                "Coach Rating", performanceRating(), performanceGrade());
-        System.out.println("  " + "─".repeat(56));
+        try {
+            System.out.println("  " + "─".repeat(56));
+            printHeader();
+            System.out.printf("  %-14s : %s\n", "Expertise", expertise);
+            System.out.printf("  %-14s : %d years\n", "Experience", yearsExperience);
+            System.out.printf("  %-14s : %.1f Lakhs/yr\n", "Salary", salary);
+            System.out.printf("  %-14s : %d\n", "Trophies", trophiesWon);
+            System.out.printf("  %-14s : %.1f  [%s]\n",
+                    "Coach Rating", performanceRating(), performanceGrade());
+            System.out.println("  " + "─".repeat(56));
+        } catch (Exception e) {
+            System.out.println("  [!] Error displaying coach info: " + e.getMessage());
+        }
     }
 }
 
@@ -435,8 +554,18 @@ class SupportStaff extends Person {
     public SupportStaff(String name, int age, String nationality,
             String dept, double salary) {
         super(name, age, nationality, "Support");
-        this.department = dept;
-        this.salary = salary;
+        try {
+            if (dept == null || dept.trim().isEmpty())
+                throw new IllegalArgumentException("Department cannot be null or empty.");
+            if (salary < 0)
+                throw new InvalidContractException("Salary cannot be negative. Received: " + salary);
+            this.department = dept.trim();
+            this.salary = salary;
+        } catch (IllegalArgumentException | InvalidContractException e) {
+            System.out.println("  [!] SupportStaff creation error: " + e.getMessage());
+            this.department = "Unknown";
+            this.salary = 0.0;
+        }
     }
 
     @Override
@@ -447,11 +576,15 @@ class SupportStaff extends Person {
 
     @Override
     public void display() {
-        System.out.println("  " + "─".repeat(56));
-        printHeader();
-        System.out.printf("  %-14s : %s\n", "Department", department);
-        System.out.printf("  %-14s : %.1f Lakhs/yr\n", "Salary", salary);
-        System.out.println("  " + "─".repeat(56));
+        try {
+            System.out.println("  " + "─".repeat(56));
+            printHeader();
+            System.out.printf("  %-14s : %s\n", "Department", department);
+            System.out.printf("  %-14s : %.1f Lakhs/yr\n", "Salary", salary);
+            System.out.println("  " + "─".repeat(56));
+        } catch (Exception e) {
+            System.out.println("  [!] Error displaying support staff info: " + e.getMessage());
+        }
     }
 
     public String getDepartment() {
@@ -468,11 +601,27 @@ class Franchise {
     private static int totalFranchises = 0;
 
     public Franchise(String name, String city, String owner, int year) {
-        this.name = name;
-        this.city = city;
-        this.owner = owner;
-        this.foundedYear = year;
-        totalFranchises++;
+        try {
+            if (name == null || name.trim().isEmpty())
+                throw new IllegalArgumentException("Franchise name cannot be null or empty.");
+            if (city == null || city.trim().isEmpty())
+                throw new IllegalArgumentException("City cannot be null or empty.");
+            if (owner == null || owner.trim().isEmpty())
+                throw new IllegalArgumentException("Owner name cannot be null or empty.");
+            if (year < 1800 || year > 2100)
+                throw new IllegalArgumentException("Founded year seems invalid: " + year);
+            this.name = name.trim();
+            this.city = city.trim();
+            this.owner = owner.trim();
+            this.foundedYear = year;
+            totalFranchises++;
+        } catch (IllegalArgumentException e) {
+            System.out.println("  [!] Franchise creation error: " + e.getMessage());
+            this.name = "Unknown";
+            this.city = "Unknown";
+            this.owner = "Unknown";
+            this.foundedYear = 0;
+        }
     }
 
     public String getName() {
@@ -496,9 +645,13 @@ class Franchise {
     }
 
     public void display() {
-        System.out.printf("  Franchise  : %s (%s)\n", name, city);
-        System.out.printf("  Owner      : %s\n", owner);
-        System.out.printf("  Founded    : %d\n", foundedYear);
+        try {
+            System.out.printf("  Franchise  : %s (%s)\n", name, city);
+            System.out.printf("  Owner      : %s\n", owner);
+            System.out.printf("  Founded    : %d\n", foundedYear);
+        } catch (Exception e) {
+            System.out.println("  [!] Error displaying franchise info: " + e.getMessage());
+        }
     }
 }
 
@@ -512,16 +665,37 @@ abstract class Match {
 
     public Match(String id, String venue, String date,
             String t1, String t2) {
-        this.matchId = id;
-        this.venue = venue;
-        this.date = date;
-        this.team1 = t1;
-        this.team2 = t2;
+        try {
+            if (id == null || id.trim().isEmpty())
+                throw new IllegalArgumentException("Match ID cannot be null or empty.");
+            if (venue == null || venue.trim().isEmpty())
+                throw new IllegalArgumentException("Venue cannot be null or empty.");
+            if (t1 == null || t1.trim().isEmpty() || t2 == null || t2.trim().isEmpty())
+                throw new IllegalArgumentException("Team names cannot be null or empty.");
+            this.matchId = id.trim();
+            this.venue = venue.trim();
+            this.date = (date != null) ? date.trim() : "Unknown";
+            this.team1 = t1.trim();
+            this.team2 = t2.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("  [!] Match creation error: " + e.getMessage());
+            this.matchId = "UNKNOWN";
+            this.venue = "Unknown";
+            this.date = "Unknown";
+            this.team1 = "Team1";
+            this.team2 = "Team2";
+        }
         this.result = "Yet to be played";
     }
 
     public void setResult(String result) {
-        this.result = result;
+        try {
+            if (result == null || result.trim().isEmpty())
+                throw new IllegalArgumentException("Result cannot be null or empty.");
+            this.result = result.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("  [!] setResult error: " + e.getMessage());
+        }
     }
 
     public String getMatchId() {
@@ -535,10 +709,14 @@ abstract class Match {
     public abstract String getFormat();
 
     public void displayBasic() {
-        System.out.printf("  [%s] %s vs %s | %s | %s\n",
-                matchId, team1, team2, getFormat(), date);
-        System.out.printf("  Venue  : %s\n", venue);
-        System.out.printf("  Result : %s\n", result);
+        try {
+            System.out.printf("  [%s] %s vs %s | %s | %s\n",
+                    matchId, team1, team2, getFormat(), date);
+            System.out.printf("  Venue  : %s\n", venue);
+            System.out.printf("  Result : %s\n", result);
+        } catch (Exception e) {
+            System.out.println("  [!] Error displaying match info: " + e.getMessage());
+        }
     }
 }
 
@@ -554,7 +732,13 @@ class T20Match extends Match {
     }
 
     public void setManOfMatch(String player) {
-        manOfMatch = player;
+        try {
+            if (player == null || player.trim().isEmpty())
+                throw new IllegalArgumentException("Man of Match name cannot be null or empty.");
+            manOfMatch = player.trim();
+        } catch (IllegalArgumentException e) {
+            System.out.println("  [!] setManOfMatch error: " + e.getMessage());
+        }
     }
 
     @Override
@@ -563,27 +747,36 @@ class T20Match extends Match {
     }
 
     public void display() {
-        displayBasic();
-        System.out.printf("  Overs      : %d\n", totalOvers);
-        System.out.printf("  Man of Match: %s\n", manOfMatch);
+        try {
+            displayBasic();
+            System.out.printf("  Overs      : %d\n", totalOvers);
+            System.out.printf("  Man of Match: %s\n", manOfMatch);
+        } catch (Exception e) {
+            System.out.println("  [!] Error displaying T20 match info: " + e.getMessage());
+        }
     }
 }
 
 public class CricketTeamManagementSystem {
     public static void main(String[] args) {
+        try {
+            Player p1 = new Player("Virat Kohli", 37, "India", 18, "Batsman", 300.0);
+            p1.addMatchData(85, 25);
+            p1.display();
 
-        Player p1 = new Player("Virat Kohli", 37, "India", 18, "Batsman", 300.0);
-        p1.addMatchData(85, 25);
-        p1.display();
+            Coach c1 = new Coach("Rahul Dravid", 50, "India", "Head Coach", 20, 200.0);
+            c1.addTrophy();
+            c1.display();
 
-        Coach c1 = new Coach("Rahul Dravid", 50, "India", "Head Coach", 20, 200.0);
-        c1.addTrophy();
-        c1.display();
+            Franchise f1 = new Franchise("Royal Challengers", "Bangaluru", "Ananya Birla", 2008);
+            f1.display();
 
-        Franchise f1 = new Franchise("Royal Challengers", "Bangaluru", "Ananya Birla", 2008);
-        f1.display();
+            System.out.println("Total Persons created: " + Person.getTotalPersons());
+            System.out.println("Total Players created: " + Player.getTotalPlayers());
 
-        System.out.println("Total Persons created: " + Person.getTotalPersons());
-        System.out.println("Total Players created: " + Player.getTotalPlayers());
+        } catch (Exception e) {
+            System.out.println("  [!] Unexpected error in main: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 }
