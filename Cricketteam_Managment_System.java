@@ -760,19 +760,95 @@ class T20Match extends Match {
 public class CricketTeamManagementSystem {
     public static void main(String[] args) {
         try {
+
+            /* ================= PLAYERS ================= */
+            ArrayList<Player> players = new ArrayList<>();
+
+            // Existing player
             Player p1 = new Player("Virat Kohli", 37, "India", 18, "Batsman", 300.0);
             p1.addMatchData(85, 25);
-            p1.display();
+            players.add(p1);
+
+
+            players.add(new Player("Rohit Sharma", 36, "India", 45, "Batsman", 280.0));
+            players.add(new Player("KL Rahul", 32, "India", 1, "Batsman", 200.0));
+            players.add(new Player("Jasprit Bumrah", 31, "India", 93, "Bowler", 250.0));
+            players.add(new Player("Hardik Pandya", 31, "India", 33, "All-Rounder", 270.0));
+            players.add(new Player("MS Dhoni", 43, "India", 7, "Wicketkeeper", 300.0));
+            players.add(new Player("Ben Stokes", 34, "England", 55, "All-Rounder", 290.0));
+            players.add(new Player("Joe Root", 34, "England", 66, "Batsman", 260.0));
+            players.add(new Player("Kane Williamson", 35, "New Zealand", 22, "Batsman", 240.0));
+            players.add(new Player("David Warner", 38, "Australia", 31, "Batsman", 220.0));
+            players.add(new Player("Rashid Khan", 27, "Afghanistan", 19, "Bowler", 210.0));
+
+
+            players.get(1).addMatchData(75, 50);
+            players.get(2).addMatchData(60, 45);
+            players.get(3).addMatchData(10, 8, 3, 4, 25);
+            players.get(4).addMatchData(45, 30, 2, 3, 20);
+            players.get(5).addMatchData(30, 20);
+            players.get(6).addMatchData(55, 35, 1, 2, 18);
+            players.get(7).addMatchData(80, 60);
+            players.get(8).addMatchData(65, 48);
+            players.get(9).addMatchData(70, 40);
+            players.get(10).addMatchData(25, 15, 4, 4, 22);
+
+            // 🔹 Display Players
+            System.out.println("\n========== PLAYERS ==========");
+            for (Player p : players) {
+                p.display();
+            }
+
+
 
             Coach c1 = new Coach("Rahul Dravid", 50, "India", "Head Coach", 20, 200.0);
+            Coach c2 = new Coach("Ricky Ponting", 50, "Australia", "Head Coach", 25, 300.0);
+            Coach c3 = new Coach("Brendon McCullum", 43, "New Zealand", "Batting Coach", 15, 180.0);
+
             c1.addTrophy();
+            c2.addTrophy();
+            c2.addTrophy();
+            c3.addTrophy();
+
+            System.out.println("\n========== COACHES ==========");
             c1.display();
+            c2.display();
+            c3.display();
 
-            Franchise f1 = new Franchise("Royal Challengers", "Bangaluru", "Ananya Birla", 2008);
+
+
+            Franchise f1 = new Franchise("Royal Challengers", "Bangalore", "Ananya Birla", 2008);
+            Franchise f2 = new Franchise("Mumbai Indians", "Mumbai", "Reliance", 2008);
+            Franchise f3 = new Franchise("Chennai Super Kings", "Chennai", "India Cements", 2008);
+            Franchise f4 = new Franchise("Kolkata Knight Riders", "Kolkata", "Shah Rukh Khan", 2008);
+
+            System.out.println("\n========== FRANCHISES ==========");
             f1.display();
+            f2.display();
+            f3.display();
+            f4.display();
 
+
+
+            T20Match m1 = new T20Match(
+                    "M101",
+                    "Wankhede Stadium",
+                    "2026-04-12",
+                    "Mumbai Indians",
+                    "Chennai Super Kings");
+
+            m1.setResult("Mumbai Indians won by 5 wickets");
+            m1.setManOfMatch("Rohit Sharma");
+
+            System.out.println("\n========== MATCH ==========");
+            m1.display();
+
+
+
+            System.out.println("\n========== SUMMARY ==========");
             System.out.println("Total Persons created: " + Person.getTotalPersons());
             System.out.println("Total Players created: " + Player.getTotalPlayers());
+            System.out.println("Total Franchises created: " + Franchise.getTotalFranchises());
 
         } catch (Exception e) {
             System.out.println("  [!] Unexpected error in main: " + e.getMessage());
